@@ -1,0 +1,19 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "MOE Archive",
+        "description": "Configure the personal account code to archive.",
+        "data": {
+          "account_code": "Personal account code"
+        }
+      }
+    },
+    "error": {
+      "required": "Enter an account code."
+    },
+    "abort": {
+      "already_configured": "This account is already configured."
+    }
+  }
+}
