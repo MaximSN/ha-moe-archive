@@ -1,11 +1,10 @@
 {
   "domain": "moe_archive",
   "name": "MOE Archive",
-  "codeowners": [
-    "@MaximSN"
-  ],
+  "codeowners": ["@MaximSN"],
   "config_flow": true,
   "documentation": "https://github.com/MaximSN/ha-moe-archive",
+  "issue_tracker": "https://github.com/MaximSN/ha-moe-archive/issues",
   "iot_class": "local_push",
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

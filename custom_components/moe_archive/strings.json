@@ -2,18 +2,33 @@
   "config": {
     "step": {
       "user": {
-        "title": "MOE Archive",
-        "description": "Configure the personal account code to archive.",
+        "title": "Источник данных",
+        "description": "Выберите установленную интеграцию личного кабинета Мосэнергосбыта / МосОблЕИРЦ.",
         "data": {
-          "account_code": "Personal account code"
+          "source_entry_id": "Интеграция-источник"
+        }
+      },
+      "account": {
+        "title": "Лицевой счёт",
+        "description": "Выберите лицевой счёт, данные которого нужно архивировать.",
+        "data": {
+          "account_code": "Лицевой счёт"
         }
       }
     },
-    "error": {
-      "required": "Enter an account code."
-    },
     "abort": {
-      "already_configured": "This account is already configured."
+      "source_not_found": "Не найдена загруженная интеграция Inter RAO Personal Cabinet.",
+      "account_not_found": "В выбранной интеграции не удалось обнаружить лицевые счета."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Настройки архива",
+        "data": {
+          "account_code": "Лицевой счёт"
+        }
+      }
     }
   }
 }
