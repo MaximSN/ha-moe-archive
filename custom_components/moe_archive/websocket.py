@@ -49,7 +49,7 @@ async def websocket_dashboard(
                 live["address"] = attrs.get("address", live.get("address"))
 
         meter_states = live.get("meter_states", {})
-        if meter_states:
+        if len(meter_states) == 4:
             starts = [
                 attrs.get("submit_period_start")
                 for attrs in meter_states.values()
@@ -76,6 +76,8 @@ async def websocket_dashboard(
                 attrs.get("zone_t1_today_indication") is None
                 for attrs in meter_states.values()
             )
+        else:
+            live["reminder"] = False
 
         dashboard = await hass.async_add_executor_job(
             database.get_dashboard, account_code, live

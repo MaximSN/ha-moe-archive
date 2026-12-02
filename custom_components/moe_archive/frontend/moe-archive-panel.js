@@ -45,14 +45,18 @@ class MoeArchivePanel extends HTMLElement {
 
   money(value) {
     if (value === null || value === undefined || value === "") return "—";
+    const numeric = Number(value);
+    if (!Number.isFinite(numeric)) return this.esc(value);
     return new Intl.NumberFormat("ru-RU", {
       style: "currency", currency: "RUB", maximumFractionDigits: 2
-    }).format(Number(value));
+    }).format(numeric);
   }
 
   number(value, suffix) {
     if (value === null || value === undefined) return "—";
-    return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 3 }).format(Number(value)) + (suffix || "");
+    const numeric = Number(value);
+    if (!Number.isFinite(numeric)) return this.esc(value);
+    return new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 3 }).format(numeric) + (suffix || "");
   }
 
   date(value) {
@@ -225,7 +229,7 @@ class MoeArchivePanel extends HTMLElement {
       this.metric("Оплачено", this.money(account.year_total_payments)) +
       this.metric("Разница начислений и платежей", this.money(account.invoice_payment_difference)) +
       this.metric("Средняя квитанция", this.money(account.average_invoice)) +
-      '</div><p class="muted small">Самая дорогая квитанция: ' +
+      '</div><p class="muted small">Самый дорогой месяц: ' +
       (account.highest_invoice ? this.esc(account.highest_invoice.period) + ' · ' + this.money(account.highest_invoice.total) : "нет данных") +
       '</p></section><section class="section"><h2>Последняя квитанция и платёж</h2>' +
       '<div class="table-wrap"><table><tbody><tr><th>Период</th><td>' + this.esc(invoice ? invoice.period : "—") +

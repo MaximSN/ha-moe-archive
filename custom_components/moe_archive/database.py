@@ -169,7 +169,7 @@ class MoeArchiveDatabase:
                 continue
             readings_by_meter.setdefault(meter, {})[period] = row
 
-        usage_by_period: dict[str, dict[str, float]] = {}
+        deltas_by_period: dict[str, dict[str, float]] = {}
         anomalies: list[dict[str, Any]] = []
         meter_latest: dict[str, dict[str, Any]] = {}
         for meter, period_rows in readings_by_meter.items():
@@ -191,14 +191,21 @@ class MoeArchiveDatabase:
                             "reading": value,
                             "difference": delta,
                         })
-                    else:
-                        category = "hot_water" if meter in HOT_WATER_METERS else (
-                            "cold_water" if meter in COLD_WATER_METERS else "other"
-                        )
-                        usage_by_period.setdefault(period, {}).setdefault(category, 0.0)
-                        usage_by_period[period][category] += delta
+                    elif meter in HOT_WATER_METERS | COLD_WATER_METERS:
+                        deltas_by_period.setdefault(period, {})[meter] = delta
                 previous_period = period
                 previous_value = value
+
+        usage_by_period: dict[str, dict[str, float]] = {}
+        for period, meter_deltas in deltas_by_period.items():
+            if HOT_WATER_METERS.issubset(meter_deltas):
+                usage_by_period.setdefault(period, {})["hot_water"] = sum(
+                    meter_deltas[meter] for meter in HOT_WATER_METERS
+                )
+            if COLD_WATER_METERS.issubset(meter_deltas):
+                usage_by_period.setdefault(period, {})["cold_water"] = sum(
+                    meter_deltas[meter] for meter in COLD_WATER_METERS
+                )
 
         usage = [
             {"period": period, **values}
