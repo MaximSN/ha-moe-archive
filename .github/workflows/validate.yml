@@ -1,0 +1,24 @@
+name: Validate MOE Archive
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Compile Python files
+        run: python -m compileall -q custom_components/moe_archive
+      - name: Validate JSON
+        run: python -c "import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path('custom_components/moe_archive').glob('*.json')]"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check panel JavaScript
+        run: node --check custom_components/moe_archive/frontend/moe-archive-panel.js
