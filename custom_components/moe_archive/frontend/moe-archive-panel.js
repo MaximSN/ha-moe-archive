@@ -80,7 +80,7 @@ class MoeArchivePanel extends HTMLElement {
   financeForChart(data) {
     const months = new Map();
     const monthOffset = (period, offset) => {
-      const match = /^(\\d{4})-(\\d{2})$/.exec(period || "");
+      const match = /^(\d{4})-(\d{2})$/.exec(period || "");
       if (!match) return period;
       const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1 + offset, 1));
       return date.getUTCFullYear() + "-" + String(date.getUTCMonth() + 1).padStart(2, "0");
@@ -134,7 +134,7 @@ class MoeArchivePanel extends HTMLElement {
       });
       bars += '<text x="' + center.toFixed(1) + '" y="' + (height - 10) +
         '" text-anchor="middle" fill="var(--secondary-text-color)" font-size="11">' +
-        this.esc(monthYear && /^\\d{4}-\\d{2}$/.test(item.period) ?
+        this.esc(monthYear && /^\d{4}-\d{2}$/.test(item.period) ?
           item.period.slice(5) + "." + item.period.slice(0, 4) : item.period.slice(5)) + '</text>';
     });
     let grid = "";
