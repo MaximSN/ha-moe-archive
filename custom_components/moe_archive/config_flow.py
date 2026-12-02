@@ -5,7 +5,6 @@ from __future__ import annotations
 import voluptuous as vol
 
 from homeassistant import config_entries
-from homeassistant.const import CONF_NAME
 
 from .const import CONF_ACCOUNT_CODE, DOMAIN
 
