@@ -12,8 +12,6 @@ from .database import MoeArchiveDatabase
 
 _LOGGER = logging.getLogger(__name__)
 
-type MoeArchiveConfigEntry = ConfigEntry
-
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Set up the integration."""
@@ -22,7 +20,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: MoeArchiveConfigEntry
+    hass: HomeAssistant, entry: ConfigEntry
 ) -> bool:
     """Set up MOE Archive from a config entry."""
     account_code = entry.data[CONF_ACCOUNT_CODE]
