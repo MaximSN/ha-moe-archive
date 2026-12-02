@@ -1,0 +1,170 @@
+title: МосОблЕИРЦ
+views:
+  - title: Обзор
+    path: overview
+    icon: mdi:home-analytics
+    cards:
+      - type: markdown
+        content: |
+          # Архив МосОблЕИРЦ
+          Лицевой счёт **32282485** · Балашиха, ул. Лукино, 55А
+
+          Текущие данные личного кабинета и архивная аналитика в одном месте.
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: entity
+            entity: sensor.moe_32282485_account
+            name: Текущая задолженность
+            icon: mdi:wallet
+          - type: entity
+            entity: sensor.moe_32282485_last_invoice
+            name: Последняя квитанция
+            icon: mdi:receipt-text
+          - type: entity
+            entity: binary_sensor.moe_32282485_last_payment
+            name: Последний платёж
+            icon: mdi:cash-check
+          - type: entity
+            entity: sensor.moe_32282485_last_invoice
+            attribute: period
+            name: Период последней квитанции
+            icon: mdi:calendar-month
+      - type: markdown
+        content: |
+          ## Последняя квитанция
+      - type: entities
+        title: Состав начислений
+        show_header_toggle: false
+        entities:
+          - entity: sensor.moe_32282485_last_invoice
+            name: Всего к оплате
+          - type: attribute
+            entity: sensor.moe_32282485_last_invoice
+            attribute: charged
+            name: Начислено за услуги
+          - type: attribute
+            entity: sensor.moe_32282485_last_invoice
+            attribute: paid
+            name: Оплачено
+          - type: attribute
+            entity: sensor.moe_32282485_last_invoice
+            attribute: initial
+            name: Остаток с прошлого периода
+          - type: attribute
+            entity: sensor.moe_32282485_last_invoice
+            attribute: recalculations
+            name: Перерасчёты
+          - type: attribute
+            entity: sensor.moe_32282485_last_invoice
+            attribute: insurance
+            name: Страхование
+          - type: attribute
+            entity: sensor.moe_32282485_last_invoice
+            attribute: benefits
+            name: Льготы
+          - type: attribute
+            entity: sensor.moe_32282485_last_invoice
+            attribute: penalty
+            name: Пени
+      - type: markdown
+        content: |
+          ## Последний платёж
+      - type: entities
+        show_header_toggle: false
+        entities:
+          - entity: binary_sensor.moe_32282485_last_payment
+            name: Статус платежа
+          - type: attribute
+            entity: binary_sensor.moe_32282485_last_payment
+            attribute: amount
+            name: Сумма
+          - type: attribute
+            entity: binary_sensor.moe_32282485_last_payment
+            attribute: paid_at
+            name: Дата и время
+          - type: attribute
+            entity: binary_sensor.moe_32282485_last_payment
+            attribute: agent
+            name: Платёжный агент
+          - type: attribute
+            entity: binary_sensor.moe_32282485_last_payment
+            attribute: period
+            name: Период
+      - type: markdown
+        content: |
+          ## Водосчётчики
+
+          Показания ниже отображаются отдельно для каждого прибора. Месячное потребление будет рассчитываться архивом по разнице достоверных показаний, а не по текущему значению счётчика.
+      - type: entities
+        title: Горячая вода
+        show_header_toggle: false
+        entities:
+          - entity: sensor.moe_32282485_meter_180307270
+            name: Счётчик 180307270
+          - type: attribute
+            entity: sensor.moe_32282485_meter_180307270
+            attribute: zone_t1_last_indication
+            name: Показание в последней квитанции
+          - type: attribute
+            entity: sensor.moe_32282485_meter_180307270
+            attribute: last_indications_date
+            name: Дата показания
+          - entity: sensor.moe_32282485_meter_180357814
+            name: Счётчик 180357814
+          - type: attribute
+            entity: sensor.moe_32282485_meter_180357814
+            attribute: zone_t1_last_indication
+            name: Показание в последней квитанции
+          - type: attribute
+            entity: sensor.moe_32282485_meter_180357814
+            attribute: last_indications_date
+            name: Дата показания
+      - type: entities
+        title: Холодная вода
+        show_header_toggle: false
+        entities:
+          - entity: sensor.moe_32282485_meter_180357835
+            name: Счётчик 180357835
+          - type: attribute
+            entity: sensor.moe_32282485_meter_180357835
+            attribute: zone_t1_last_indication
+            name: Показание в последней квитанции
+          - type: attribute
+            entity: sensor.moe_32282485_meter_180357835
+            attribute: last_indications_date
+            name: Дата показания
+          - entity: sensor.moe_32282485_meter_180459285
+            name: Счётчик 180459285
+          - type: attribute
+            entity: sensor.moe_32282485_meter_180459285
+            attribute: zone_t1_last_indication
+            name: Показание в последней квитанции
+          - type: attribute
+            entity: sensor.moe_32282485_meter_180459285
+            attribute: last_indications_date
+            name: Дата показания
+      - type: markdown
+        content: |
+          ## Архивное потребление воды
+
+          Помесячная столбчатая диаграмма горячей и холодной воды появится после подключения сборщика истории. Показания четырёх приборов будут храниться раздельно, а на диаграмме горячая и холодная вода будут суммироваться попарно.
+      - type: history-graph
+        title: Изменение показаний счётчиков
+        hours_to_show: 720
+        refresh_interval: 300
+        entities:
+          - entity: sensor.moe_32282485_meter_180307270
+            name: ГВС 1
+          - entity: sensor.moe_32282485_meter_180357814
+            name: ГВС 2
+          - entity: sensor.moe_32282485_meter_180357835
+            name: ХВС 1
+          - entity: sensor.moe_32282485_meter_180459285
+            name: ХВС 2
+      - type: markdown
+        content: |
+          ## Передача показаний
+
+          Напоминание будет включаться, если хотя бы один счётчик ещё не передал показания, а текущая дата входит в период приёма. Уведомление будет общим для всех четырёх приборов.
