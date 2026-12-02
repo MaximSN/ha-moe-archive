@@ -1,11 +1,18 @@
 {
   "domain": "moe_archive",
   "name": "MOE Archive",
-  "codeowners": ["@MaximSN"],
+  "codeowners": [
+    "@MaximSN"
+  ],
   "config_flow": true,
-  "dependencies": ["panel_custom"],
+  "dependencies": [
+    "panel_custom"
+  ],
   "documentation": "https://github.com/MaximSN/ha-moe-archive",
   "issue_tracker": "https://github.com/MaximSN/ha-moe-archive/issues",
   "iot_class": "local_push",
-  "version": "0.3.0"
+  "version": "0.3.0",
+  "after_dependencies": [
+    "lkcomu_interrao"
+  ]
 }
