@@ -1,35 +1,36 @@
 # MOE Archive
 
-Home Assistant custom integration for keeping an independent SQLite archive of MosOblEIRTS account data: invoices, payments and water meter readings.
+Пользовательская интеграция Home Assistant для независимого архивирования данных личного кабинета МосОблЕИРЦ в базе SQLite: квитанций, платежей и показаний счётчиков воды.
 
-## Status
+## Состояние проекта
 
-Early prototype. This first version creates the integration config entry and initializes the SQLite database. Automatic collection, notifications and dashboard cards are planned for later versions.
+Ранний прототип. Первая версия создаёт запись интеграции и инициализирует базу SQLite. Автоматический сбор данных, уведомления и карточки панели будут добавлены в следующих версиях.
 
-## Installation
+## Установка
 
-The repository is intended for installation through Home Assistant Marketplace. Until the repository is published as a compatible Marketplace repository, it can also be installed manually by copying `custom_components/moe_archive` into `/config/custom_components/`.
+Репозиторий предназначен для установки через Marketplace Home Assistant. До публикации репозитория в каталоге совместимых интеграций его можно установить вручную: скопировать каталог `custom_components/moe_archive` в `/config/custom_components/`.
 
-After installation, restart Home Assistant and add **MOE Archive** from Settings → Devices & services.
+После установки перезапустите Home Assistant и добавьте **MOE Archive** через Настройки → Устройства и службы.
 
-## Configuration
+## Настройка
 
-Enter the personal account code used by the source integration, for example `32282485`.
+При добавлении интеграции укажите код лицевого счёта, используемый исходной интеграцией. Например: `32282485`.
 
-## Data storage
+## Хранение данных
 
-The database is created at:
+База данных создаётся по адресу:
 
 ```
 /config/moe_archive.db
 ```
 
-It is independent of the source integration and is not stored inside the integration directory. Do not delete this file if you want to retain the archive.
+Она не зависит от исходной интеграции и не хранится внутри каталога интеграции. Не удаляйте этот файл, если хотите сохранить архив.
 
-## Planned features
+## Запланированные возможности
 
-- Archive invoices and payments with duplicate protection.
-- Keep a separate reading history for each meter.
-- Calculate monthly hot- and cold-water consumption by summing the configured meter pairs.
-- Create a persistent reminder when meter readings have not been submitted during the submission window.
-- Provide dashboard statistics and monthly charts, including a grouped bar chart for water consumption.
+- Архив квитанций и платежей с защитой от дублирования записей.
+- Отдельная история показаний каждого счётчика.
+- Расчёт месячного потребления горячей и холодной воды с суммированием соответствующих пар счётчиков.
+- Постоянное напоминание о передаче показаний в период их приёма.
+- Панель Home Assistant с финансовой статистикой и помесячными графиками.
+- Столбчатая гистограмма месячного потребления горячей и холодной воды.
