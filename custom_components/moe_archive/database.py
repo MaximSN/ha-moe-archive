@@ -289,18 +289,6 @@ class MoeArchiveDatabase:
                         else None
                     ),
                 }
-        debt_history = [
-            {
-                "period": str(item.get("period") or "")[:7],
-                "debt": (
-                    round(float(item["total"]) - float(item["paid"]), 2)
-                    if item.get("total") is not None and item.get("paid") is not None
-                    else None
-                ),
-            }
-            for item in reversed(invoices)
-        ]
-
         return {
             "account_code": account_code,
             "balance": live.get("balance"),
@@ -313,7 +301,6 @@ class MoeArchiveDatabase:
             "usage": usage,
             "meters": meters,
             "water_comparison": water_comparison,
-            "debt_history": debt_history,
             "anomalies": anomalies,
             "reminder": live.get("reminder", False),
             "submission_period_start": live.get("submission_period_start"),
@@ -326,10 +313,6 @@ class MoeArchiveDatabase:
             "year_total_payments": round(sum(float(item.get("amount") or 0) for item in year_payments), 2),
             "average_invoice": round(sum(invoice_amounts) / len(invoice_amounts), 2) if invoice_amounts else None,
             "highest_invoice": max(invoices, key=lambda item: float(item.get("total") or 0)) if invoices else None,
-            "invoice_payment_difference": round(
-                sum(float(item.get("total") or 0) for item in year_invoices)
-                - sum(float(item.get("amount") or 0) for item in year_payments), 2
-            ),
             "average_hot_water_6m": average(last_6, "hot_water"),
             "average_cold_water_6m": average(last_6, "cold_water"),
             "average_hot_water_12m": average(last_12, "hot_water"),

@@ -7,6 +7,11 @@ class MoeArchivePanel extends HTMLElement {
     this.selected = "";
     this.loading = false;
     this.error = "";
+    try {
+      this.shiftPaymentPeriod = localStorage.getItem("moe_archive_shift_payment_period") === "true";
+    } catch (error) {
+      this.shiftPaymentPeriod = false;
+    }
   }
 
   set hass(value) {
@@ -72,7 +77,33 @@ class MoeArchivePanel extends HTMLElement {
       '</div><div class="muted small">' + this.esc(note || "") + '</div></div>';
   }
 
-  chart(data, keys, labels, suffix) {
+  financeForChart(data) {
+    const months = new Map();
+    const monthOffset = (period, offset) => {
+      const match = /^(\\d{4})-(\\d{2})$/.exec(period || "");
+      if (!match) return period;
+      const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1 + offset, 1));
+      return date.getUTCFullYear() + "-" + String(date.getUTCMonth() + 1).padStart(2, "0");
+    };
+    const ensure = (period) => {
+      if (!months.has(period)) months.set(period, { period, invoiced: null, payments: null });
+      return months.get(period);
+    };
+    (data || []).forEach((item) => {
+      const invoiceMonth = ensure(item.period);
+      if (item.invoiced !== null && item.invoiced !== undefined) {
+        invoiceMonth.invoiced = (invoiceMonth.invoiced || 0) + Number(item.invoiced);
+      }
+      if (item.payments !== null && item.payments !== undefined) {
+        const paymentPeriod = this.shiftPaymentPeriod ? monthOffset(item.period, -1) : item.period;
+        const paymentMonth = ensure(paymentPeriod);
+        paymentMonth.payments = (paymentMonth.payments || 0) + Number(item.payments);
+      }
+    });
+    return [...months.values()].sort((a, b) => a.period.localeCompare(b.period));
+  }
+
+  chart(data, keys, labels, suffix, monthYear = false) {
     if (!data || !data.length) return '<div class="empty">Пока недостаточно архивных данных для графика.</div>';
     const values = data.map((item) => keys.map((key) =>
       item[key] === null || item[key] === undefined ? null : Number(item[key])
@@ -103,7 +134,8 @@ class MoeArchivePanel extends HTMLElement {
       });
       bars += '<text x="' + center.toFixed(1) + '" y="' + (height - 10) +
         '" text-anchor="middle" fill="var(--secondary-text-color)" font-size="11">' +
-        this.esc(item.period.slice(5)) + '</text>';
+        this.esc(monthYear && /^\\d{4}-\\d{2}$/.test(item.period) ?
+          item.period.slice(5) + "." + item.period.slice(0, 4) : item.period.slice(5)) + '</text>';
     });
     let grid = "";
     for (let i = 0; i <= 4; i++) {
@@ -146,7 +178,7 @@ class MoeArchivePanel extends HTMLElement {
       '.section{margin-bottom:16px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}' +
       '.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}' +
       '.meter-name{font-weight:600}.meter-reading{font-size:22px;margin:8px 0}.tag{display:inline-block;border-radius:20px;padding:4px 9px;background:var(--secondary-background-color);font-size:12px}' +
-      '.chart-wrap svg{width:100%;height:auto;display:block}.legend-row{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0 0 42px}.legend{font-size:12px;color:var(--secondary-text-color)}.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}' +
+      '.chart-wrap svg{width:100%;height:auto;display:block}.legend-row{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0 0 42px}.legend{font-size:12px;color:var(--secondary-text-color)}.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}.chart-option{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--secondary-text-color);margin:0 0 14px}.chart-option input{width:16px;height:16px;accent-color:var(--primary-color)}' +
       '.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--divider-color);white-space:nowrap}th{color:var(--secondary-text-color);font-weight:500}' +
       '.empty{padding:18px;color:var(--secondary-text-color);text-align:center;background:var(--secondary-background-color);border-radius:8px}' +
       '.alert{padding:12px 14px;border-radius:8px;background:var(--warning-color);color:var(--text-primary-color);margin-bottom:16px}' +
@@ -227,7 +259,6 @@ class MoeArchivePanel extends HTMLElement {
       new Date().getFullYear() + ' год</h2><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:0">' +
       this.metric("Начислено", this.money(account.year_total_invoices)) +
       this.metric("Оплачено", this.money(account.year_total_payments)) +
-      this.metric("Разница начислений и платежей", this.money(account.invoice_payment_difference)) +
       this.metric("Средняя квитанция", this.money(account.average_invoice)) +
       '</div><p class="muted small">Самый дорогой месяц: ' +
       (account.highest_invoice ? this.esc(account.highest_invoice.period) + ' · ' + this.money(account.highest_invoice.total) : "нет данных") +
@@ -241,8 +272,11 @@ class MoeArchivePanel extends HTMLElement {
       '</td></tr><tr><th>Платёжный агент</th><td>' + this.esc(payment ? payment.agent : "—") +
       '</td></tr></tbody></table></div></section></div>';
 
-    html += '<section class="section"><h2>Динамика квитанций и платежей</h2>' +
-      this.chart((account.finance || []).slice(-12), ["invoiced", "payments"], ["Начислено", "Платежи"], " ₽") +
+    html += '<section class="section"><div class="section-head"><h2>Начисления и платежи</h2></div>' +
+      '<label class="chart-option"><input id="shift-payment-period" type="checkbox"' +
+      (this.shiftPaymentPeriod ? ' checked' : '') +
+      '>Сместить период оплаты на месяц назад</label>' +
+      this.chart(this.financeForChart(account.finance || []).slice(-12), ["invoiced", "payments"], ["Начислено", "Платежи"], " ₽", true) +
       '</section>';
 
     html += '<section class="section"><div class="section-head"><h2>Водосчётчики</h2><span class="tag">4 прибора</span></div><div class="meters">' +
@@ -254,10 +288,6 @@ class MoeArchivePanel extends HTMLElement {
       this.metric("Изменение ГВС к прошлому месяцу", this.number(account.water_comparison && account.water_comparison.hot_water ? account.water_comparison.hot_water.difference : null, " м³")) +
       this.metric("Изменение ХВС к прошлому месяцу", this.number(account.water_comparison && account.water_comparison.cold_water ? account.water_comparison.cold_water.difference : null, " м³")) +
       '</div></section>';
-
-    html += '<section class="section"><h2>История задолженности</h2>' +
-      this.chart((account.debt_history || []).slice(-12), ["debt"], ["Остаток по квитанции"], " ₽") +
-      '<div class="muted small">Остаток рассчитывается как сумма квитанции минус указанная в ней оплата. Это история по квитанциям, не замена текущему балансу лицевого счёта.</div></section>';
 
     html += '<section class="section"><h2>Помесячный расход воды</h2>' +
       this.chart((account.usage || []).slice(-12), ["hot_water", "cold_water"], ["ГВС", "ХВС"], " м³") +
@@ -280,6 +310,15 @@ class MoeArchivePanel extends HTMLElement {
     this.shadowRoot.innerHTML = html;
     const refresh = this.shadowRoot.querySelector("#refresh");
     if (refresh) refresh.addEventListener("click", () => this.load());
+    const shiftPayment = this.shadowRoot.querySelector("#shift-payment-period");
+    if (shiftPayment) shiftPayment.addEventListener("change", (event) => {
+      this.shiftPaymentPeriod = event.target.checked;
+      try {
+        localStorage.setItem("moe_archive_shift_payment_period", String(this.shiftPaymentPeriod));
+      } catch (error) {
+      }
+      this.render();
+    });
     const selector = this.shadowRoot.querySelector("#account-select");
     if (selector) selector.addEventListener("change", (event) => {
       this.selected = event.target.value;
